@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* Base typography */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #f8f9fb;
+  color: #111827;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #9ca3af; }
+
+/* Smooth page transitions */
+.page-enter {
+  animation: fadeUp 0.2s ease forwards;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Boarding pass tear-line */
+.tear-line {
+  border-bottom: 2px dashed #e5e7eb;
+  position: relative;
+}
+.tear-line::before,
+.tear-line::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: #f8f9fb;
+  border-radius: 50%;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.tear-line::before { left: -10px; }
+.tear-line::after  { right: -10px; }
