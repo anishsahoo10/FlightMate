@@ -25,7 +25,10 @@ const fmtTime = (dt) => dt ? new Date(dt).toLocaleTimeString('en-IN', {
 const fmtDate = (dt) => dt ? new Date(dt).toLocaleDateString('en-IN', {
   day: 'numeric', month: 'short', year: 'numeric' }) : '—'
 
+import usePageTitle from '../hooks/usePageTitle'
+
 export default function TripHistoryPage() {
+  usePageTitle('History')
   const [rides, setRides]     = useState([])
   const [trips, setTrips]     = useState([])
   const [loading, setLoading] = useState(true)

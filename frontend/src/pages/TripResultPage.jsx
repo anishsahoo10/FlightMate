@@ -11,7 +11,10 @@ const fmtTime = (dt) => dt ? new Date(dt).toLocaleTimeString('en-IN', {
 const fmtDate = (dt) => dt ? new Date(dt).toLocaleDateString('en-IN', {
   weekday: 'long', day: 'numeric', month: 'long' }) : '—'
 
+import usePageTitle from '../hooks/usePageTitle'
+
 export default function TripResultPage() {
+  usePageTitle('Journey Plan')
   const { id } = useParams()
   const navigate = useNavigate()
   const [trip, setTrip]     = useState(null)

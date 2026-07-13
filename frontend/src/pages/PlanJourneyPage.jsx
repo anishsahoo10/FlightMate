@@ -10,7 +10,10 @@ import Button from '../components/Button'
 // Maps illustration image — reliable Unsplash URL
 const MAP_IMG = 'https://images.unsplash.com/photo-1508919801845-fc2ae1bc2a28?auto=format&fit=crop&w=1400&q=80'
 
+import usePageTitle from '../hooks/usePageTitle'
+
 export default function PlanJourneyPage() {
+  usePageTitle('Plan Journey')
   const { ticketId } = useParams()
   const navigate = useNavigate()
   const [ticket, setTicket] = useState(null)

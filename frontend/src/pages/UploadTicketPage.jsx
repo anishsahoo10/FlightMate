@@ -10,7 +10,10 @@ import { uploadTicket } from '../api/ticketApi'
 // (GIFs from Giphy block hotlinking in production — use a static image instead)
 const PLANE_IMG = 'https://images.unsplash.com/photo-1464037866556-6812c9d1c72e?auto=format&fit=crop&w=1400&q=80'
 
+import usePageTitle from '../hooks/usePageTitle'
+
 export default function UploadTicketPage() {
+  usePageTitle('Upload Ticket')
   const navigate = useNavigate()
   const [file, setFile]       = useState(null)
   const [uploading, setUploading] = useState(false)

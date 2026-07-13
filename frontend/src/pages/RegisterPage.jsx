@@ -6,7 +6,10 @@ import { registerUser } from '../api/authApi'
 
 const BG_IMAGE = 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?auto=format&fit=crop&w=1400&q=80'
 
+import usePageTitle from '../hooks/usePageTitle'
+
 export default function RegisterPage() {
+  usePageTitle('Create Account')
   const navigate = useNavigate()
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm()
   const password = watch('password')

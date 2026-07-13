@@ -12,7 +12,10 @@ const EV_IMG = 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?w=1
 const fmtTime = (dt) => dt ? new Date(dt).toLocaleTimeString('en-IN', {
   hour: '2-digit', minute: '2-digit', hour12: true }) : '—'
 
+import usePageTitle from '../hooks/usePageTitle'
+
 export default function BookRidePage() {
+  usePageTitle('Book Ride')
   const { id: tripId } = useParams()
   const navigate = useNavigate()
   const [trip, setTrip]       = useState(null)

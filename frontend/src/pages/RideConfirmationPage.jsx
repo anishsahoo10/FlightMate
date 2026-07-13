@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { Car, MapPin, Phone, ArrowLeft, XCircle, CheckCircle, Star } from 'lucide-react'
+import { Car, MapPin, Phone, ArrowLeft, XCircle, CheckCircle, Star, Copy, Check } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { getRide, cancelRide, updateStatus } from '../api/rideApi'
 import Button from '../components/Button'
+import ConfirmModal from '../components/ConfirmModal'
+import usePageTitle from '../hooks/usePageTitle'
 
-// EV car in motion image — reliable
-const CAR_IMG = 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1400&q=80'
-
-const STEPS = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'COMPLETED']
+const EV_IMG  = 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1400&q=80'
+const STEPS   = ['ASSIGNED', 'EN_ROUTE', 'ARRIVED', 'COMPLETED']
 const STATUS_LABEL = {
   ASSIGNED:  'Driver Assigned',
   EN_ROUTE:  'Driver En Route',
@@ -21,12 +21,15 @@ const fmtTime = (dt) => dt ? new Date(dt).toLocaleTimeString('en-IN', {
   hour: '2-digit', minute: '2-digit', hour12: true }) : '—'
 
 export default function RideConfirmationPage() {
+  usePageTitle('Ride Confirmation')
   const { id } = useParams()
   const navigate = useNavigate()
-  const [ride, setRide]         = useState(null)
-  const [loading, setLoading]   = useState(true)
+  const [ride, setRide]             = useState(null)
+  const [loading, setLoading]       = useState(true)
   const [cancelling, setCancelling] = useState(false)
   const [advancing, setAdvancing]   = useState(false)
+  const [showCancel, setShowCancel] = useState(false)
+  const [otpCopied, setOtpCopied]   = useState(false)
 
   useEffect(() => {
     getRide(id)
@@ -36,11 +39,15 @@ export default function RideConfirmationPage() {
   }, [id, navigate])
 
   const handleCancel = async () => {
-    if (!window.confirm('Cancel this ride?')) return
+    setShowCancel(false)
     setCancelling(true)
-    try { const r = await cancelRide(id); setRide(r.data); toast.success('Ride cancelled') }
-    catch (err) { toast.error(err.response?.data?.message || 'Cancel failed') }
-    finally { setCancelling(false) }
+    try {
+      const r = await cancelRide(id)
+      setRide(r.data)
+      toast.success('Ride cancelled')
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Cancel failed')
+    } finally { setCancelling(false) }
   }
 
   const handleAdvance = async () => {
@@ -50,6 +57,14 @@ export default function RideConfirmationPage() {
     try { const r = await updateStatus(id, STEPS[idx + 1]); setRide(r.data) }
     catch { toast.error('Update failed') }
     finally { setAdvancing(false) }
+  }
+
+  const handleCopyOtp = () => {
+    navigator.clipboard.writeText(ride.pickupOtp).then(() => {
+      setOtpCopied(true)
+      toast.success('OTP copied!')
+      setTimeout(() => setOtpCopied(false), 2000)
+    })
   }
 
   if (loading) return (
@@ -63,6 +78,18 @@ export default function RideConfirmationPage() {
 
   return (
     <div className="max-w-lg mx-auto flex flex-col gap-5">
+      {/* Cancel confirmation modal */}
+      <ConfirmModal
+        open={showCancel}
+        title="Cancel this ride?"
+        message="Your driver will be released and the booking will be removed from your dashboard."
+        confirmLabel="Yes, cancel ride"
+        cancelLabel="Keep ride"
+        danger
+        onConfirm={handleCancel}
+        onCancel={() => setShowCancel(false)}
+      />
+
       <div className="flex items-center gap-3">
         <button onClick={() => navigate('/dashboard')} className="text-gray-400 hover:text-gray-700 transition-colors">
           <ArrowLeft size={18} />
@@ -86,7 +113,7 @@ export default function RideConfirmationPage() {
         <div className="relative rounded-2xl overflow-hidden bg-gray-900"
           style={{ boxShadow: '0 4px 24px rgba(0,0,0,0.15)', minHeight: 160 }}>
           {ride.status === 'EN_ROUTE' && (
-            <img src={CAR_IMG} alt="En route"
+            <img src={EV_IMG} alt="En route"
               className="absolute inset-0 w-full h-full object-cover opacity-20" />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent pointer-events-none" />
@@ -96,9 +123,7 @@ export default function RideConfirmationPage() {
             <div className="flex gap-3 mt-4">
               <div className="rounded-lg px-3 py-2 text-xs" style={{ background: 'rgba(255,255,255,0.1)' }}>
                 <p className="text-gray-400">Flight</p>
-                <p className="text-white font-semibold mt-0.5">
-                  {ride.flightNumber || '—'} · {ride.departureAirport || '—'}
-                </p>
+                <p className="text-white font-semibold mt-0.5">{ride.flightNumber || '—'} · {ride.departureAirport || '—'}</p>
               </div>
               <div className="rounded-lg px-3 py-2 text-xs" style={{ background: 'rgba(255,255,255,0.1)' }}>
                 <p className="text-gray-400">Departs</p>
@@ -109,7 +134,7 @@ export default function RideConfirmationPage() {
         </div>
       )}
 
-      {/* Progress */}
+      {/* Progress tracker */}
       {!isCancelled && (
         <div className="bg-white rounded-xl border border-gray-100 p-5"
           style={{ boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
@@ -121,8 +146,7 @@ export default function RideConfirmationPage() {
               return (
                 <div key={step} className="flex items-center flex-1 last:flex-none">
                   <div className="flex flex-col items-center">
-                    <div className={`w-7 h-7 rounded-full flex items-center justify-center
-                      text-xs font-bold transition-all
+                    <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold transition-all
                       ${done ? 'bg-gray-900 text-white' : 'bg-gray-100 text-gray-400'}
                       ${current ? 'ring-4 ring-gray-200' : ''}`}>
                       {done && !current ? '✓' : i + 1}
@@ -133,8 +157,7 @@ export default function RideConfirmationPage() {
                     </p>
                   </div>
                   {i < STEPS.length - 1 && (
-                    <div className={`h-0.5 flex-1 mx-1 mb-5
-                      ${i < currentStep ? 'bg-gray-900' : 'bg-gray-100'}`} />
+                    <div className={`h-0.5 flex-1 mx-1 mb-5 ${i < currentStep ? 'bg-gray-900' : 'bg-gray-100'}`} />
                   )}
                 </div>
               )
@@ -143,7 +166,7 @@ export default function RideConfirmationPage() {
         </div>
       )}
 
-      {/* Driver */}
+      {/* Driver card */}
       {ride.driverName && !isCancelled && (
         <div className="bg-white rounded-xl border border-gray-100 p-5"
           style={{ boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
@@ -164,8 +187,8 @@ export default function RideConfirmationPage() {
             </div>
             {ride.driverPhone && (
               <a href={`tel:${ride.driverPhone}`}
-                className="w-9 h-9 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center
-                  hover:bg-gray-100 transition-colors">
+                className="w-9 h-9 rounded-lg bg-gray-50 border border-gray-100
+                  flex items-center justify-center hover:bg-gray-100 transition-colors">
                 <Phone size={14} className="text-gray-600" />
               </a>
             )}
@@ -179,19 +202,30 @@ export default function RideConfirmationPage() {
         </div>
       )}
 
-      {/* OTP */}
+      {/* OTP with copy button */}
       {ride.pickupOtp && !isCancelled && (
-        <div className="bg-gray-900 rounded-2xl p-6 text-center"
+        <div className="bg-gray-900 rounded-2xl p-6 relative"
           style={{ boxShadow: '0 4px 16px rgba(0,0,0,0.12)' }}>
-          <p className="text-gray-400 text-xs uppercase tracking-wider font-medium mb-3">Pickup OTP</p>
-          <p className="text-white text-5xl font-bold tracking-[0.3em] font-mono">
+          <p className="text-gray-400 text-xs uppercase tracking-wider font-medium text-center mb-3">
+            Pickup OTP
+          </p>
+          <p className="text-white text-5xl font-bold tracking-[0.3em] font-mono text-center">
             {ride.pickupOtp}
           </p>
-          <p className="text-gray-500 text-xs mt-3">Share with your driver at pickup</p>
+          <p className="text-gray-500 text-xs mt-3 text-center">Share with your driver at pickup</p>
+          <button
+            onClick={handleCopyOtp}
+            className="absolute top-4 right-4 flex items-center gap-1.5 text-xs
+              text-gray-400 hover:text-white transition-colors px-2 py-1.5 rounded-lg hover:bg-white/10"
+            aria-label="Copy OTP"
+          >
+            {otpCopied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+            {otpCopied ? 'Copied' : 'Copy'}
+          </button>
         </div>
       )}
 
-      {/* Address */}
+      {/* Pickup address */}
       <div className="bg-white rounded-xl border border-gray-100 p-4 flex items-center gap-3"
         style={{ boxShadow: '0 1px 4px rgba(0,0,0,0.06)' }}>
         <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
@@ -200,7 +234,7 @@ export default function RideConfirmationPage() {
         <p className="text-sm text-gray-700 truncate">{ride.pickupAddress}</p>
       </div>
 
-      {/* Demo */}
+      {/* Demo controls */}
       {canAdvance && (
         <div className="bg-gray-50 border border-gray-200 rounded-xl p-4">
           <p className="text-xs text-gray-400 font-medium mb-2">Demo — simulate next status</p>
@@ -219,7 +253,11 @@ export default function RideConfirmationPage() {
 
       <div className="flex flex-col gap-2.5 pb-6">
         {!isCancelled && !isCompleted && (
-          <Button variant="danger" onClick={handleCancel} loading={cancelling} className="w-full rounded-xl py-2.5">
+          <Button
+            variant="danger"
+            onClick={() => setShowCancel(true)}
+            loading={cancelling}
+            className="w-full rounded-xl py-2.5">
             <XCircle size={14} />Cancel Ride
           </Button>
         )}

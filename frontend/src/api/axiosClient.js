@@ -1,28 +1,27 @@
 import axios from 'axios'
 import { useAuthStore } from '../store/authStore'
+import toast from 'react-hot-toast'
 
 /**
- * Central Axios instance.
- * - Base URL proxied to Spring Boot via vite.config.js (/api → localhost:8080)
- * - Request interceptor attaches JWT Bearer token on every request
- * - Response interceptor handles 401 (auto-logout)
+ * In development: Vite proxies /api → localhost:8080
+ * In production:  VITE_API_URL must be set to the deployed backend URL
+ *                 e.g. https://flightmate-backend.onrender.com
  */
+const BASE_URL = import.meta.env.VITE_API_URL
+  ? `${import.meta.env.VITE_API_URL}/api`
+  : '/api'
+
 const axiosClient = axios.create({
-  baseURL: '/api',
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: BASE_URL,
+  headers: { 'Content-Type': 'application/json' },
 })
 
-// Attach token + handle multipart correctly
+// Attach JWT token on every request
 axiosClient.interceptors.request.use((config) => {
   const token = useAuthStore.getState().token
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
+  if (token) config.headers.Authorization = `Bearer ${token}`
 
-  // Let the browser set Content-Type automatically for FormData (multipart)
-  // so the boundary is correctly included. Remove our default json header.
+  // Let browser set Content-Type for multipart (preserves boundary)
   if (config.data instanceof FormData) {
     delete config.headers['Content-Type']
   }
@@ -30,13 +29,17 @@ axiosClient.interceptors.request.use((config) => {
   return config
 })
 
-// Handle 401 globally
+// Handle responses globally
 axiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
+      const wasLoggedIn = !!useAuthStore.getState().token
       useAuthStore.getState().logout()
-      window.location.href = '/login'
+      if (wasLoggedIn) {
+        sessionStorage.setItem('session_expired', '1')
+      }
+      setTimeout(() => { window.location.href = '/login' }, 800)
     }
     return Promise.reject(error)
   }

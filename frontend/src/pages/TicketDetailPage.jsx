@@ -5,7 +5,10 @@ import toast from 'react-hot-toast'
 import { getTicket } from '../api/ticketApi'
 import Button from '../components/Button'
 
+import usePageTitle from '../hooks/usePageTitle'
+
 export default function TicketDetailPage() {
+  usePageTitle('Flight Ticket')
   const { id } = useParams()
   const navigate = useNavigate()
   const [ticket, setTicket] = useState(null)

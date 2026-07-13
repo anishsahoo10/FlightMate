@@ -1,0 +1,19 @@
+# Compiled output
+target/
+*.class
+*.jar
+*.war
+
+# Environment / secrets — NEVER commit these
+.env
+.env.*
+!.env.example
+
+# Maven wrapper
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store

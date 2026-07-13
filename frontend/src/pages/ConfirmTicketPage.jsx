@@ -7,7 +7,10 @@ import { getTicket, confirmTicket } from '../api/ticketApi'
 import InputField from '../components/InputField'
 import Button from '../components/Button'
 
+import usePageTitle from '../hooks/usePageTitle'
+
 export default function ConfirmTicketPage() {
+  usePageTitle('Review Ticket')
   const { id } = useParams()
   const navigate = useNavigate()
   const [loading, setLoading] = useState(true)

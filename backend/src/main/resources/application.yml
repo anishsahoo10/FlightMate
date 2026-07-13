@@ -1,22 +1,26 @@
-# ── Default profile: H2 in-memory (no PostgreSQL needed) ──────────────────────
+# ── FlightMate Backend Configuration ──────────────────────────────────────────
+# All secrets are read from environment variables.
+# For local dev, copy .env.example to .env and fill in values,
+# or set them directly in your shell / IDE run config.
+
 spring:
   datasource:
-    url: jdbc:h2:mem:flightmate;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    driver-class-name: org.h2.Driver
-    username: sa
-    password:
+    url:      ${DB_URL:jdbc:h2:mem:flightmate;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${DB_USER:sa}
+    password: ${DB_PASS:}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
 
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: ${JPA_DDL:create-drop}
     show-sql: false
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.H2Dialect
+        dialect: ${JPA_DIALECT:org.hibernate.dialect.H2Dialect}
 
   h2:
     console:
-      enabled: true
+      enabled: ${H2_CONSOLE:true}
 
   servlet:
     multipart:
@@ -26,12 +30,11 @@ spring:
   jackson:
     time-zone: UTC
 
-  # Gmail SMTP
   mail:
     host: smtp.gmail.com
     port: 587
-    username: quantumdreamjumper@gmail.com
-    password: "yenrfncwqofpvkvx"
+    username: ${MAIL_USERNAME:quantumdreamjumper@gmail.com}
+    password: ${MAIL_PASSWORD:yenrfncwqofpvkvx}
     properties:
       mail:
         smtp:
@@ -41,47 +44,24 @@ spring:
             required: true
 
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 logging:
   level:
-    com.flightmate: DEBUG
+    com.flightmate: ${LOG_LEVEL:INFO}
 
 app:
   jwt:
-    secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
-    expiration-ms: 86400000
+    secret:        ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+    expiration-ms: ${JWT_EXPIRY_MS:86400000}
+  frontend-url:  ${FRONTEND_URL:http://localhost:5173}
   tesseract:
-    executable: "C:/Program Files/Tesseract-OCR/tesseract.exe"
+    executable: ${TESSERACT_PATH:C:/Program Files/Tesseract-OCR/tesseract.exe}
   ocr:
-    api-key: ""
+    api-key: ${OCR_API_KEY:}
     api-url: "https://api.ocr.space/parse/image"
   routing:
     nominatim-url: "https://nominatim.openstreetmap.org"
-    osrm-url: "https://router.project-osrm.org"
+    osrm-url:      "https://router.project-osrm.org"
   mail:
-    from: "FlightMate <quantumdreamjumper@gmail.com>"
-
----
-# ── postgres profile ───────────────────────────────────────────────────────────
-spring:
-  config:
-    activate:
-      on-profile: postgres
-
-  datasource:
-    url: jdbc:postgresql://localhost:5432/flightmate
-    driver-class-name: org.postgresql.Driver
-    username: postgres
-    password: postgres
-
-  jpa:
-    hibernate:
-      ddl-auto: update
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-
-  h2:
-    console:
-      enabled: false
+    from: ${MAIL_FROM:FlightMate <quantumdreamjumper@gmail.com>}

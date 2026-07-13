@@ -41,7 +41,10 @@ const HOW_IT_WORKS = [
 const fmtTime = (dt) => dt ? new Date(dt).toLocaleTimeString('en-IN', {
   hour: '2-digit', minute: '2-digit', hour12: true }) : '—'
 
+import usePageTitle from '../hooks/usePageTitle'
+
 export default function DashboardPage() {
+  usePageTitle('Dashboard')
   const user    = useAuthStore((s) => s.user)
   const [tickets, setTickets] = useState([])
   const [rides,   setRides]   = useState([])

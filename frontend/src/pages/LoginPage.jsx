@@ -1,16 +1,27 @@
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { PlaneTakeoff, ArrowRight } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { loginUser } from '../api/authApi'
 import { useAuthStore } from '../store/authStore'
+import usePageTitle from '../hooks/usePageTitle'
 
-// Free Unsplash airport image — no attribution required for product use
 const BG_IMAGE = 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1400&q=80'
 
 export default function LoginPage() {
+  usePageTitle('Sign In')
   const navigate = useNavigate()
-  const setAuth = useAuthStore((s) => s.setAuth)
+  const setAuth  = useAuthStore((s) => s.setAuth)
+
+  // Show session expired message if redirected from a 401
+  useEffect(() => {
+    if (sessionStorage.getItem('session_expired')) {
+      sessionStorage.removeItem('session_expired')
+      toast.error('Your session expired. Please sign in again.')
+    }
+  }, [])
+
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm()
 
   const onSubmit = async (data) => {
@@ -26,18 +37,11 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex">
-      {/* Left panel — image */}
+      {/* Left panel — airport image */}
       <div className="hidden lg:flex lg:w-1/2 relative flex-col justify-end p-12 overflow-hidden">
-        {/* Background image */}
-        <img
-          src={BG_IMAGE}
-          alt="Airport terminal"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-        {/* Overlay */}
+        <img src={BG_IMAGE} alt="Airport terminal"
+          className="absolute inset-0 w-full h-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
-
-        {/* Brand + tagline */}
         <div className="relative z-10">
           <div className="flex items-center gap-2.5 mb-6">
             <div className="w-8 h-8 rounded-xl bg-blue-500 flex items-center justify-center">
@@ -51,12 +55,10 @@ export default function LoginPage() {
           <p className="text-gray-300 text-sm mt-3 max-w-xs leading-relaxed">
             Upload your ticket, get the optimal departure time, and schedule an EV ride — all in under 3 minutes.
           </p>
-
-          {/* Feature chips */}
           <div className="flex flex-wrap gap-2 mt-5">
             {['OCR Ticket Scan', 'Smart Departure Time', 'EV Ride Booking', 'Email Reminders'].map((f) => (
-              <span key={f} className="text-xs bg-white/10 backdrop-blur text-white/80
-                px-3 py-1 rounded-full border border-white/10">
+              <span key={f}
+                className="text-xs bg-white/10 backdrop-blur text-white/80 px-3 py-1 rounded-full border border-white/10">
                 {f}
               </span>
             ))}
