@@ -31,4 +31,4 @@ services:
       - key: MAIL_FROM
         value: "FlightMate <quantumdreamjumper@gmail.com>"
       - key: FRONTEND_URL
-        value: http://localhost:5173
+        value: https://flight-mate-eight.vercel.app
