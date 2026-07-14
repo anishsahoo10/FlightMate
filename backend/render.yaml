@@ -6,13 +6,13 @@ services:
     dockerfilePath: ./Dockerfile
     plan: free
     envVars:
-      - key: DB_URL
-        value: jdbc:postgresql://flightmate_user:eJKOdAetRkzuIF4JPkNg6wAflN0BXEDq@dpg-d9agjoecjfls739rgbog-a/flightmate
-      - key: DB_USER
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:postgresql://dpg-d9agjoecjfls739rgbog-a/flightmate
+      - key: SPRING_DATASOURCE_USERNAME
         value: flightmate_user
-      - key: DB_PASS
+      - key: SPRING_DATASOURCE_PASSWORD
         value: eJKOdAetRkzuIF4JPkNg6wAflN0BXEDq
-      - key: DB_DRIVER
+      - key: SPRING_DATASOURCE_DRIVER
         value: org.postgresql.Driver
       - key: JPA_DDL
         value: update
@@ -32,7 +32,3 @@ services:
         value: "FlightMate <quantumdreamjumper@gmail.com>"
       - key: FRONTEND_URL
         value: http://localhost:5173
-      - key: LOG_LEVEL
-        value: INFO
-      - key: PORT
-        value: "8080"

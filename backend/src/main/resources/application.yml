@@ -1,14 +1,13 @@
-# ── FlightMate Backend Configuration ──────────────────────────────────────────
-# All secrets are read from environment variables.
-# For local dev, copy .env.example to .env and fill in values,
-# or set them directly in your shell / IDE run config.
+# FlightMate Backend — Production Configuration
+# Local dev: uses H2 in-memory (no setup needed)
+# Production: set SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
 
 spring:
   datasource:
-    url:      ${DB_URL:jdbc:h2:mem:flightmate;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
-    username: ${DB_USER:sa}
-    password: ${DB_PASS:}
-    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+    url:      ${SPRING_DATASOURCE_URL:jdbc:h2:mem:flightmate;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
+    username: ${SPRING_DATASOURCE_USERNAME:sa}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: ${SPRING_DATASOURCE_DRIVER:org.h2.Driver}
 
   jpa:
     hibernate:
@@ -48,7 +47,7 @@ server:
 
 logging:
   level:
-    com.flightmate: ${LOG_LEVEL:INFO}
+    com.flightmate: INFO
 
 app:
   jwt:
