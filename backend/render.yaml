@@ -7,11 +7,11 @@ services:
     plan: free
     envVars:
       - key: SPRING_DATASOURCE_URL
-        value: jdbc:postgresql://dpg-d9agjoecjfls739rgbog-a/flightmate
+        sync: false
       - key: SPRING_DATASOURCE_USERNAME
-        value: flightmate_user
+        sync: false
       - key: SPRING_DATASOURCE_PASSWORD
-        value: eJKOdAetRkzuIF4JPkNg6wAflN0BXEDq
+        sync: false
       - key: SPRING_DATASOURCE_DRIVER
         value: org.postgresql.Driver
       - key: JPA_DDL
@@ -21,14 +21,18 @@ services:
       - key: H2_CONSOLE
         value: "false"
       - key: JWT_SECRET
-        value: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+        sync: false
       - key: JWT_EXPIRY_MS
         value: "86400000"
+      - key: MAIL_HOST
+        value: smtp-relay.brevo.com
+      - key: MAIL_PORT
+        value: "587"
       - key: MAIL_USERNAME
-        value: quantumdreamjumper@gmail.com
+        sync: false
       - key: MAIL_PASSWORD
-        value: yenrfncwqofpvkvx
+        sync: false
       - key: MAIL_FROM
-        value: "FlightMate <quantumdreamjumper@gmail.com>"
+        sync: false
       - key: FRONTEND_URL
         value: https://flight-mate-eight.vercel.app

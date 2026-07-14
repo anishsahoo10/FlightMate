@@ -30,8 +30,8 @@ spring:
     time-zone: UTC
 
   mail:
-    host: smtp.gmail.com
-    port: 587
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
     username: ${MAIL_USERNAME:quantumdreamjumper@gmail.com}
     password: ${MAIL_PASSWORD:yenrfncwqofpvkvx}
     properties:
