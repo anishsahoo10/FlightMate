@@ -29,19 +29,6 @@ spring:
   jackson:
     time-zone: UTC
 
-  mail:
-    host: ${MAIL_HOST:smtp.gmail.com}
-    port: ${MAIL_PORT:587}
-    username: ${MAIL_USERNAME:quantumdreamjumper@gmail.com}
-    password: ${MAIL_PASSWORD:yenrfncwqofpvkvx}
-    properties:
-      mail:
-        smtp:
-          auth: true
-          starttls:
-            enable: true
-            required: true
-
 server:
   port: ${PORT:8080}
 
@@ -54,6 +41,9 @@ app:
     secret:        ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
     expiration-ms: ${JWT_EXPIRY_MS:86400000}
   frontend-url:  ${FRONTEND_URL:http://localhost:5173}
+  resend:
+    api-key: ${RESEND_API_KEY:}
+    from: ${MAIL_FROM:FlightMate <onboarding@resend.dev>}
   tesseract:
     executable: ${TESSERACT_PATH:C:/Program Files/Tesseract-OCR/tesseract.exe}
   ocr:
@@ -63,4 +53,4 @@ app:
     nominatim-url: "https://nominatim.openstreetmap.org"
     osrm-url:      "https://router.project-osrm.org"
   mail:
-    from: ${MAIL_FROM:FlightMate <quantumdreamjumper@gmail.com>}
+    from: ${MAIL_FROM:FlightMate <b1f57f001@smtp-brevo.com>}
